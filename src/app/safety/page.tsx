@@ -70,6 +70,14 @@ export default function ChildSafetyPage() {
           </div>
           <div>
             <strong className="text-white flex items-center gap-1.5">
+              <Mail className="w-4 h-4 text-amber-400" /> In-App Feedback &amp; Support (Without Leaving the App):
+            </strong>
+            <p className="text-zinc-400 text-xs mt-0.5">
+              Under <strong>Profile / Settings → Help, Support &amp; In-App Feedback</strong>, any user can submit direct feedback, report safety concerns, or communicate with our support and safety desk directly inside the Gappey application without leaving the app.
+            </p>
+          </div>
+          <div>
+            <strong className="text-white flex items-center gap-1.5">
               <Flag className="w-4 h-4 text-amber-400" /> In-App Voice Bio Reporting:
             </strong>
             <p className="text-zinc-400 text-xs mt-0.5">
