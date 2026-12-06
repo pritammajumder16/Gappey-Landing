@@ -408,7 +408,7 @@ export default function RechargeStore() {
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-600/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
               <LogIn className="w-4 h-4" />
-              <span>Sign In / Register</span>
+              <span>Sign In</span>
             </button>
           </div>
         )}
