@@ -152,34 +152,9 @@ export async function loginWithEmail(email: string, password: string): Promise<S
 }
 
 export async function loginWithGoogle(idToken: string): Promise<Session> {
-  return apiRequest<Session>("/auth/google", {
+  return apiRequest<Session>("/auth/google/web", {
     method: "POST",
-    body: { idToken, loginOnly: true },
-  });
-}
-
-export async function sendRegisterOtp(email: string): Promise<{ success: boolean; message: string }> {
-  return apiRequest<{ success: boolean; message: string }>("/auth/send-register-otp", {
-    method: "POST",
-    body: { email: email.trim().toLowerCase() },
-  });
-}
-
-export async function registerWithEmail(input: {
-  email: string;
-  password: string;
-  username: string;
-  displayName?: string;
-  acceptedTerms: boolean;
-  dateOfBirth: string;
-  otp: string;
-}): Promise<Session> {
-  return apiRequest<Session>("/auth/register", {
-    method: "POST",
-    body: {
-      ...input,
-      email: input.email.trim().toLowerCase(),
-    },
+    body: { idToken },
   });
 }
 

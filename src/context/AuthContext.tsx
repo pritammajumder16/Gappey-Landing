@@ -7,7 +7,6 @@ import {
   WalletData,
   loginWithEmail as apiLoginWithEmail,
   loginWithGoogle as apiLoginWithGoogle,
-  registerWithEmail as apiRegisterWithEmail,
   logoutUser,
   fetchMyProfile,
   fetchMyWallet,
@@ -19,12 +18,11 @@ interface AuthContextType {
   wallet: WalletData | null;
   isLoading: boolean;
   isAuthModalOpen: boolean;
-  authModalDefaultTab: "login" | "register";
-  openAuthModal: (tab?: "login" | "register") => void;
+  authModalDefaultTab: "login";
+  openAuthModal: (tab?: "login") => void;
   closeAuthModal: () => void;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
-  registerWithEmail: (data: Parameters<typeof apiRegisterWithEmail>[0]) => Promise<void>;
   refreshWallet: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -51,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [wallet, setWallet] = useState<WalletData | null>(null);
   const [isLoading] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalDefaultTab, setAuthModalDefaultTab] = useState<"login" | "register">("login");
+  const [authModalDefaultTab, setAuthModalDefaultTab] = useState<"login">("login");
 
   // Fetch profile and wallet when session changes
   useEffect(() => {
@@ -95,11 +93,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     handleSessionEstablished(newSession);
   };
 
-  const registerWithEmail = async (data: Parameters<typeof apiRegisterWithEmail>[0]) => {
-    const newSession = await apiRegisterWithEmail(data);
-    handleSessionEstablished(newSession);
-  };
-
   const refreshWallet = async () => {
     if (!session?.accessToken) return;
     try {
@@ -122,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   };
 
-  const openAuthModal = (tab: "login" | "register" = "login") => {
+  const openAuthModal = (tab: "login" = "login") => {
     setAuthModalDefaultTab(tab);
     setIsAuthModalOpen(true);
   };
@@ -144,7 +137,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         closeAuthModal,
         loginWithEmail,
         loginWithGoogle,
-        registerWithEmail,
         refreshWallet,
         logout,
       }}
