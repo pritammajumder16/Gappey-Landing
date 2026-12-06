@@ -154,7 +154,7 @@ export async function loginWithEmail(email: string, password: string): Promise<S
 export async function loginWithGoogle(idToken: string): Promise<Session> {
   return apiRequest<Session>("/auth/google", {
     method: "POST",
-    body: { idToken },
+    body: { idToken, loginOnly: true },
   });
 }
 
