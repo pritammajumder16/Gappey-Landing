@@ -1,11 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.gappey.in",
       "sha256_cert_fingerprints": [
-        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C",
+        "F5:EF:EC:80:A7:7E:91:48:1A:90:25:8C:CA:F3:EA:67:70:D5:39:B9:59:22:F0:33:01:1D:68:CB:D9:44:A2:C0",
+        "6C:6D:A9:2F:09:6B:2A:44:14:B1:EF:BE:B7:FD:8E:6E:C2:0F:DC:1D:B1:51:16:9B:C5:3C:90:2A:1C:F2:9D:D8",
+        "F1:A3:2A:C4:0A:FF:4C:49:9C:C9:49:A0:2C:E6:FD:E0:1B:61:EA:79:49:32:AC:0E:9E:3A:DE:E7:BE:69:D2:6E"
       ]
     }
   }

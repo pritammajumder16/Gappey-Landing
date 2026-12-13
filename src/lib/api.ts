@@ -145,7 +145,7 @@ export async function apiRequest<T>(
 
 /* Authentication */
 export async function loginWithEmail(email: string, password: string): Promise<Session> {
-  return apiRequest<Session>("/auth/login", {
+  return apiRequest<Session>("/auth/web/login", {
     method: "POST",
     body: { email: email.trim().toLowerCase(), password },
   });

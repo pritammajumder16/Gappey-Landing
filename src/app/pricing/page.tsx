@@ -44,6 +44,7 @@ export default function PricingPage() {
             <thead className="bg-white/[0.04] text-xs uppercase font-semibold text-zinc-400 border-b border-white/10">
               <tr>
                 <th className="py-3 px-4">Web Price</th>
+                <th className="py-3 px-4">Version</th>
                 <th className="py-3 px-4">Gold Coins</th>
                 <th className="py-3 px-4">Super Coins</th>
                 <th className="py-3 px-4">SVIP EXP</th>
@@ -53,11 +54,14 @@ export default function PricingPage() {
             <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
               {PACKS.map((p) => (
                 <tr
-                  key={p.price}
+                  key={p.id}
                   className={`hover:bg-white/[0.03] transition ${p.highlight ? "bg-amber-400/[0.04]" : ""}`}
                 >
                   <td className="py-3 px-4 font-bold text-amber-300">
                     ₹{p.price.toLocaleString("en-IN")}
+                  </td>
+                  <td className="py-3 px-4 text-zinc-300">
+                    {p.version === "fun" ? "Fun (Gold only)" : "Target (Gold + Super Coins)"}
                   </td>
                   <td className="py-3 px-4 font-semibold text-white">
                     {p.gold}
@@ -68,7 +72,7 @@ export default function PricingPage() {
                     )}
                   </td>
                   <td className="py-3 px-4 text-purple-300 font-mono">
-                    {p.superCoins} SC
+                    {p.superCoinsRaw > 0 ? `${p.superCoins} SC` : "—"}
                   </td>
                   <td className="py-3 px-4 text-zinc-400">
                     +{p.exp.toLocaleString("en-IN")}
