@@ -1,4 +1,4 @@
-// Owner confirmed 2026-11-22: gappeyindia@gmail.com is the real, monitored support and grievance mailbox (the gappey.in mailboxes do not exist).
+// Owner 2026-12-28: support mail goes to support@gappey.in. The grievance mailbox stays gappeyindia@gmail.com (owner confirmed 2026-11-22).
 /**
  * Single source of truth for Gappey business identity and compliance constants.
  * Registered enterprise name and unit "Gappey" exactly as on the Udyam Registration Certificate
@@ -22,7 +22,7 @@ export const BUSINESS_IDENTITY = {
  * Official compliance email and contact points.
  * All customer support, grievance, and legal inquiries are handled through these channels.
  */
-export const SUPPORT_EMAIL = "gappeyindia@gmail.com";
+export const SUPPORT_EMAIL: string = "support@gappey.in";
 export const SUPPORT_PHONE = ""; // Owner must supply if approved to publish
 export const GRIEVANCE_EMAIL = "gappeyindia@gmail.com";
 /** Name of the Grievance Officer shown on the Privacy page (IT Rules 2021 require a named officer). OWNER MUST SUPPLY; hidden while empty. */
