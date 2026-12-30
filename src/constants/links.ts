@@ -1,11 +1,11 @@
-export const APP_VERSION = "v4.8.4";
+export const APP_VERSION = "v4.8.5";
 
 export const APK_FILENAME = `gappey_${APP_VERSION}.apk`;
 
 // Direct download from assets CDN / API VM
 export const APK_DOWNLOAD_URL = `https://api-v2.gappey.in/download/${APK_FILENAME}`;
 
-export const APK_SIZE_BYTES = 166100475;
+export const APK_SIZE_BYTES = 166117223;
 
 export const APK_DIRECT_DOWNLOAD = APK_DOWNLOAD_URL;
 
