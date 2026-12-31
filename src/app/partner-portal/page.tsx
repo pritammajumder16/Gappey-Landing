@@ -24,13 +24,17 @@ export default function PartnerPortalPage() {
         <div className="relative z-10 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Authorized Partner Access</span>
+            <span>Official Gappey Payment Portal</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            Regional Payment Portal
+            Send Money to Gappey
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-xl mx-auto">
-            Pakistan (PKR) &amp; Bangladesh (BDT) collections and admin payouts via PAYJN.
+            Send custom payments from India (INR), Bangladesh (BDT), or Pakistan (PKR) for offline recharge and user transactions. For instant automatic coin recharge, visit{" "}
+            <a href="/recharge" className="text-amber-300 hover:underline font-semibold">
+              /recharge
+            </a>
+            .
           </p>
         </div>
       </div>

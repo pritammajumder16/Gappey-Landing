@@ -53,10 +53,120 @@ export interface PayjnPayinOrder {
   qrContent: string | null;
   note: string | null;
   reviewReason: string | null;
+  purpose?: "offline_send" | "coin_topup";
+  tierId?: string | null;
+  payerIdInput?: string | null;
+  creditedAt?: string | null;
   lastCheckedAt: string | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PayjnPublicMarketsResponse {
+  payjnEnabled: boolean;
+  configured: boolean;
+  cashfreeConfigured: boolean;
+  feePercent: { pakistan: number; bangladesh: number };
+  fxRates: { PKR: number; BDT: number };
+  markets: PayjnMarketInfo[];
+}
+
+export interface PayjnTopupPack {
+  id: string;
+  version?: "target" | "fun";
+  baseId?: string;
+  displayName: string;
+  netInr: number;
+  storePrice: number;
+  baseGold: number;
+  bonusGold: number;
+  bonusPercent: number;
+  totalGold: number;
+  superCoins: number;
+  exp: number;
+  firstRechargeTier: "A" | "B" | "C" | null;
+  isPopular: boolean;
+  isBestValue: boolean;
+  market: PayjnMarket;
+  currency: PayjnCurrency;
+  fxRate: number;
+  feePercent: number;
+  baseLocalAmount: number;
+  feeLocalAmount: number;
+  localAmount: number;
+  available: boolean;
+  channels: PayjnChannelOption[];
+}
+
+export interface PayjnTopupPacksResponse {
+  market: PayjnMarket;
+  currency: PayjnCurrency;
+  label: string;
+  phoneHint: string;
+  fxRate: number;
+  feePercent: number;
+  payjnEnabled: boolean;
+  configured: boolean;
+  payinChannels: PayjnChannelOption[];
+  packs: PayjnTopupPack[];
+}
+
+export interface PayjnSendMoneyResponse {
+  market: "india" | PayjnMarket;
+  currency: "INR" | PayjnCurrency;
+  purpose: "offline_send";
+  reference: string;
+  amount: number;
+  status: string;
+  checkoutUrl: string | null;
+  paymentSessionId?: string;
+}
+
+export function fetchPublicPayjnMarkets() {
+  return apiRequest<PayjnPublicMarketsResponse>("/payments/payjn/markets");
+}
+
+export function fetchPayjnTopupPacks(market: PayjnMarket) {
+  return apiRequest<PayjnTopupPacksResponse>(`/payments/payjn/topup-packs?market=${encodeURIComponent(market)}`);
+}
+
+export function createPublicSendMoneyOrder(
+  payload: {
+    market: "india" | PayjnMarket;
+    gappeyId?: string;
+    channel?: string;
+    amount: number;
+    customerName?: string;
+    customerPhone?: string;
+    customerEmail?: string;
+    note?: string;
+  },
+  token?: string | null
+) {
+  return apiRequest<PayjnSendMoneyResponse>("/payments/payjn/send", {
+    method: "POST",
+    ...(token ? { token } : {}),
+    body: payload,
+  });
+}
+
+export function createPayjnTopupOrder(
+  token: string,
+  payload: {
+    market: PayjnMarket;
+    tierId: string;
+    channel: string;
+    customerName?: string;
+    customerPhone: string;
+    customerEmail?: string;
+  }
+) {
+  return apiRequest<PayjnPayinOrder>("/payments/payjn/topup", {
+    method: "POST",
+    token,
+    body: payload,
+  });
 }
 
 export interface PayjnPayoutOrder {

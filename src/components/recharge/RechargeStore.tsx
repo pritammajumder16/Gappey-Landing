@@ -40,6 +40,7 @@ import {
 } from "@/lib/api";
 import { initiateCashfreeCheckout } from "@/lib/cashfree";
 import PaymentCelebrationModal from "./PaymentCelebrationModal";
+import PayjnTopupPanel from "./PayjnTopupPanel";
 
 // Reward card metadata for first-recharge tiers with static asset images
 interface FirstRewardCard {
@@ -127,6 +128,17 @@ export default function RechargeStore() {
   const [celebrationReceipt, setCelebrationReceipt] = useState<CashfreeVerifyResponse | null>(null);
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(null);
   const [activeFirstTier, setActiveFirstTier] = useState<"A" | "B" | "C">("A");
+  const [regionTab, setRegionTab] = useState<"india" | "pakistan" | "bangladesh">(() => {
+    const m = searchParams.get("market");
+    return m === "pakistan" || m === "bangladesh" ? m : "india";
+  });
+
+  useEffect(() => {
+    const m = searchParams.get("market");
+    if (m === "pakistan" || m === "bangladesh") {
+      setRegionTab(m);
+    }
+  }, [searchParams]);
 
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -414,6 +426,61 @@ export default function RechargeStore() {
         )}
       </div>
 
+      {/* REGION TABS: INDIA / PAKISTAN / BANGLADESH */}
+      <div className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-[#0d0919] p-1.5">
+        <button
+          type="button"
+          onClick={() => setRegionTab("india")}
+          aria-pressed={regionTab === "india"}
+          className={`flex flex-col items-center justify-center rounded-xl px-4 py-3 text-center transition-all ${
+            regionTab === "india"
+              ? "bg-gradient-to-r from-amber-400 to-amber-500 text-zinc-950 shadow-lg shadow-amber-500/20"
+              : "text-zinc-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <span className="text-sm font-black">Top up from India</span>
+          <span className={`text-[11px] font-semibold ${regionTab === "india" ? "text-zinc-900/80" : "text-zinc-400"}`}>
+            INR · UPI / Cards · Net Price
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setRegionTab("pakistan")}
+          aria-pressed={regionTab === "pakistan"}
+          className={`flex flex-col items-center justify-center rounded-xl px-4 py-3 text-center transition-all ${
+            regionTab === "pakistan"
+              ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 shadow-lg shadow-emerald-500/20"
+              : "text-zinc-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <span className="text-sm font-black">Top up from Pakistan</span>
+          <span className={`text-[11px] font-semibold ${regionTab === "pakistan" ? "text-zinc-900/80" : "text-zinc-400"}`}>
+            PKR · JazzCash / Easypaisa · +10% fee
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setRegionTab("bangladesh")}
+          aria-pressed={regionTab === "bangladesh"}
+          className={`flex flex-col items-center justify-center rounded-xl px-4 py-3 text-center transition-all ${
+            regionTab === "bangladesh"
+              ? "bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white shadow-lg shadow-pink-500/20"
+              : "text-zinc-300 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <span className="text-sm font-black">Top up from Bangladesh</span>
+          <span className={`text-[11px] font-semibold ${regionTab === "bangladesh" ? "text-pink-50/90" : "text-zinc-400"}`}>
+            BDT · bKash / Nagad · +8.5% fee
+          </span>
+        </button>
+      </div>
+
+      {regionTab !== "india" ? (
+        <div className="mb-12">
+          <PayjnTopupPanel market={regionTab} />
+        </div>
+      ) : (
+        <>
       {/* FIRST RECHARGE GIFTS (shown while any tier is unclaimed) */}
       {showFirstRechargeBanner && (
         <div className="relative mb-10 rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-300 via-fuchsia-500/60 to-purple-600/60 shadow-[0_0_60px_rgba(251,191,36,0.18)]">
@@ -794,6 +861,8 @@ export default function RechargeStore() {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* RECHARGE FAQS ACCORDION */}
       <div className="mt-8">
