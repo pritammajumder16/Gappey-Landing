@@ -272,6 +272,42 @@ export function fetchAdminPayjnBalances(token: string) {
   return apiRequest<{ balances: PayjnBalance[] }>("/admin/payments/payjn/balances", { token });
 }
 
+export interface AdminUnifiedTransaction {
+  reference: string;
+  kind: "send_money" | "recharge";
+  provider: "payjn" | "cashfree";
+  market: "india" | PayjnMarket;
+  currency: "INR" | PayjnCurrency;
+  channel: string | null;
+  amount: number;
+  amountReceived: number | null;
+  tierId: string | null;
+  status: string;
+  userId: string;
+  senderName: string | null;
+  senderDisplayId: string | null;
+  payerIdInput: string | null;
+  note: string | null;
+  reviewReason: string | null;
+  createdAt: string;
+}
+
+export function fetchAdminUnifiedTransactions(
+  token: string,
+  params: { kind?: string; market?: string; status?: string; limit?: number } = {}
+) {
+  const qs = new URLSearchParams();
+  if (params.kind) qs.set("kind", params.kind);
+  if (params.market) qs.set("market", params.market);
+  if (params.status) qs.set("status", params.status);
+  if (params.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiRequest<{ transactions: AdminUnifiedTransaction[] }>(
+    `/admin/payments/payjn/transactions${suffix}`,
+    { token }
+  );
+}
+
 export function fetchAdminPayjnPayins(token: string, params: { market?: string; status?: string } = {}) {
   const qs = new URLSearchParams();
   if (params.market) qs.set("market", params.market);

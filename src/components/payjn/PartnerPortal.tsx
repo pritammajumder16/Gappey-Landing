@@ -34,8 +34,8 @@ import {
   createPublicSendMoneyOrder,
   fetchAdminPayjnBalances,
   fetchAdminPayjnDailyReport,
-  fetchAdminPayjnPayins,
   fetchAdminPayjnPayouts,
+  fetchAdminUnifiedTransactions,
   fetchMyPayjnPayins,
   fetchPayjnAccess,
   fetchPublicPayjnMarkets,
@@ -43,6 +43,7 @@ import {
   lookupPublicPayjnPayer,
   refreshAdminPayjnPayout,
   refreshPayjnPayin,
+  type AdminUnifiedTransaction,
   type PayjnBalance,
   type PayjnDailyReport,
   type PayjnMarket,
@@ -212,8 +213,9 @@ export default function PartnerPortal() {
   // Admin-only state
   const [balances, setBalances] = useState<PayjnBalance[]>([]);
   const [loadingBalances, setLoadingBalances] = useState(false);
-  const [adminPayins, setAdminPayins] = useState<PayjnPayinOrder[]>([]);
+  const [adminTransactions, setAdminTransactions] = useState<AdminUnifiedTransaction[]>([]);
   const [adminPayouts, setAdminPayouts] = useState<PayjnPayoutOrder[]>([]);
+  const [adminOrderSubTab, setAdminOrderSubTab] = useState<"send_money" | "recharge" | "payouts">("send_money");
   const [adminMarketFilter, setAdminMarketFilter] = useState<string>("");
   const [adminStatusFilter, setAdminStatusFilter] = useState<string>("");
   const [loadingAdminLists, setLoadingAdminLists] = useState(false);
@@ -544,7 +546,15 @@ export default function PartnerPortal() {
         setSendResult((prev) => (prev ? { ...prev, status: updated.status } : prev));
       }
       setMyOrders((prev) => prev.map((o) => (o.reference === reference ? updated : o)));
-      if (adminView) setAdminPayins((prev) => prev.map((o) => (o.reference === reference ? updated : o)));
+      if (adminView) {
+        setAdminTransactions((prev) =>
+          prev.map((t) =>
+            t.reference === reference
+              ? { ...t, status: updated.status, amountReceived: updated.amountReceived, reviewReason: updated.reviewReason }
+              : t
+          )
+        );
+      }
     } catch (err) {
       const msg = (err as Error).message;
       if (adminView) setAdminError(msg);
@@ -560,11 +570,18 @@ export default function PartnerPortal() {
     setAdminError(null);
     setLoadingAdminLists(true);
     try {
-      const [payinsRes, payoutsRes] = await Promise.all([
-        fetchAdminPayjnPayins(token, { market: adminMarketFilter || undefined, status: adminStatusFilter || undefined }),
-        fetchAdminPayjnPayouts(token, { market: adminMarketFilter || undefined, status: adminStatusFilter || undefined }),
+      const [txRes, payoutsRes] = await Promise.all([
+        fetchAdminUnifiedTransactions(token, {
+          market: adminMarketFilter || undefined,
+          status: adminStatusFilter || undefined,
+          limit: 150,
+        }),
+        fetchAdminPayjnPayouts(token, {
+          market: adminMarketFilter === "pakistan" || adminMarketFilter === "bangladesh" ? adminMarketFilter : undefined,
+          status: adminStatusFilter || undefined,
+        }),
       ]);
-      setAdminPayins(payinsRes.orders);
+      setAdminTransactions(txRes.transactions);
       setAdminPayouts(payoutsRes.payouts);
     } catch (err) {
       setAdminError((err as Error).message);
@@ -1587,42 +1604,105 @@ export default function PartnerPortal() {
         </div>
       )}
 
-      {/* TAB 3: Admin All Pay-ins & Payouts */}
+      {/* TAB 3: Admin All Transactions (Send Money / Coin Recharges / Payouts) */}
       {activeTab === "admin_orders" && isAdmin && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={adminMarketFilter}
-              onChange={(e) => setAdminMarketFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white"
-            >
-              <option value="">All Markets</option>
-              <option value="pakistan">Pakistan (PKR)</option>
-              <option value="bangladesh">Bangladesh (BDT)</option>
-            </select>
-            <select
-              value={adminStatusFilter}
-              onChange={(e) => setAdminStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white"
-            >
-              <option value="">All Statuses</option>
-              <option value="awaiting_payment">Awaiting Payment</option>
-              <option value="queued">Queued</option>
-              <option value="in_transit">In Transit</option>
-              <option value="succeeded">Succeeded</option>
-              <option value="failed">Failed</option>
-              <option value="expired">Expired</option>
-              <option value="unknown">Unknown</option>
-              <option value="needs_review">Needs Review</option>
-            </select>
-            <button
-              type="button"
-              onClick={() => void loadAdminOverview()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingAdminLists ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
+          {/* Live PAYJN balances strip */}
+          {balances.length > 0 && (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {balances.map((b) => (
+                <div key={b.merchantCode} className="rounded-2xl bg-zinc-900/70 border border-white/10 p-4 flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-zinc-400">
+                      Available PAYJN {b.currency} · #{b.merchantCode}
+                    </div>
+                    <div className="text-xl font-black text-white mt-0.5">
+                      {b.available.toLocaleString()} {b.currency}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void loadBalances()}
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300"
+                    title="Refresh balance"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${loadingBalances ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Sub-tabs: Send Money | Coin Recharges | Payouts */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-xl border border-white/10 bg-[#0d0919] p-1">
+              {([
+                {
+                  key: "send_money" as const,
+                  label: `Send Money (${adminTransactions.filter((t) => t.kind === "send_money").length})`,
+                  active: "bg-amber-400 text-zinc-950",
+                },
+                {
+                  key: "recharge" as const,
+                  label: `Coin Recharges (${adminTransactions.filter((t) => t.kind === "recharge").length})`,
+                  active: "bg-purple-500 text-white",
+                },
+                {
+                  key: "payouts" as const,
+                  label: `Payouts (${adminPayouts.length})`,
+                  active: "bg-pink-500 text-white",
+                },
+              ]).map((sub) => (
+                <button
+                  key={sub.key}
+                  type="button"
+                  onClick={() => setAdminOrderSubTab(sub.key)}
+                  className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                    adminOrderSubTab === sub.key ? sub.active : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={adminMarketFilter}
+                onChange={(e) => setAdminMarketFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white"
+              >
+                <option value="">All Countries</option>
+                <option value="india">India (INR)</option>
+                <option value="pakistan">Pakistan (PKR)</option>
+                <option value="bangladesh">Bangladesh (BDT)</option>
+              </select>
+              <select
+                value={adminStatusFilter}
+                onChange={(e) => setAdminStatusFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white"
+              >
+                <option value="">All Statuses</option>
+                <option value="succeeded">Succeeded</option>
+                <option value="paid">Paid (Cashfree)</option>
+                <option value="awaiting_payment">Awaiting Payment</option>
+                <option value="created">Created</option>
+                <option value="queued">Queued</option>
+                <option value="failed">Failed</option>
+                <option value="needs_review">Needs Review</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  void loadAdminOverview();
+                  void loadBalances();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingAdminLists ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
           </div>
 
           {adminError && (
@@ -1631,139 +1711,161 @@ export default function PartnerPortal() {
             </div>
           )}
 
-          <div className="rounded-3xl bg-zinc-900/70 border border-white/10 p-6">
-            <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-amber-400" />
-              All Pay-ins ({adminPayins.length})
-            </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="text-zinc-500 border-b border-white/10">
-                  <tr>
-                    <th className="py-2 pr-3">Reference</th>
-                    <th className="py-2 pr-3">Type</th>
-                    <th className="py-2 pr-3">User / Payer ID</th>
-                    <th className="py-2 pr-3">Amount</th>
-                    <th className="py-2 pr-3">Channel</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 pr-3">Note / Review</th>
-                    <th className="py-2 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-zinc-200">
-                  {adminPayins.map((o) => (
-                    <tr key={o.reference}>
-                      <td className="py-2.5 pr-3 font-mono">{o.reference}</td>
-                      <td className="py-2.5 pr-3 uppercase text-[10px] text-zinc-400">
-                        {o.purpose === "coin_topup" ? "Top-Up" : "Send"}
-                      </td>
-                      <td className="py-2.5 pr-3 font-mono text-zinc-400">
-                        {o.userId}
-                        {o.payerIdInput ? <div className="text-[10px] text-amber-300">ID: {o.payerIdInput}</div> : null}
-                      </td>
-                      <td className="py-2.5 pr-3 font-bold">
-                        {o.amount.toLocaleString()} {o.currency}
-                      </td>
-                      <td className="py-2.5 pr-3 uppercase">{o.channel || "Hosted"}</td>
-                      <td className="py-2.5 pr-3">
-                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${statusBadgeClass(o.status)}`}>
-                          {o.status.replace("_", " ")}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-zinc-400 max-w-[200px] truncate">
-                        {o.reviewReason || o.note || "—"}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => void handleRefreshPayin(o.reference, true)}
-                          disabled={refreshingRef === o.reference}
-                          className="text-purple-300 hover:text-white font-semibold"
-                        >
-                          {refreshingRef === o.reference ? "Checking..." : "Lookup"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {adminPayins.length === 0 && (
+          {(adminOrderSubTab === "send_money" || adminOrderSubTab === "recharge") && (
+            <div className="rounded-3xl bg-zinc-900/70 border border-white/10 p-6">
+              <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                <ClipboardList className="w-4 h-4 text-amber-400" />
+                {adminOrderSubTab === "send_money"
+                  ? "Send Money Transfers (India, Bangladesh, Pakistan)"
+                  : "Coin Recharges (India, Bangladesh, Pakistan)"}
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-zinc-500 border-b border-white/10">
                     <tr>
-                      <td colSpan={8} className="py-6 text-center text-zinc-500">
-                        No pay-in orders found.
-                      </td>
+                      <th className="py-2 pr-3">Who Paid</th>
+                      <th className="py-2 pr-3">Country / Method</th>
+                      <th className="py-2 pr-3">Amount</th>
+                      <th className="py-2 pr-3">{adminOrderSubTab === "recharge" ? "Pack" : "Reference"}</th>
+                      <th className="py-2 pr-3">Status</th>
+                      <th className="py-2 pr-3">Date</th>
+                      <th className="py-2 text-right">Action</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-white/5 text-zinc-200">
+                    {adminTransactions
+                      .filter((t) => t.kind === adminOrderSubTab)
+                      .map((t) => (
+                        <tr key={`${t.provider}-${t.reference}`}>
+                          <td className="py-2.5 pr-3">
+                            <div className="font-bold text-white">{t.senderName || "Unknown User"}</div>
+                            <div className="text-[11px] font-mono text-zinc-400">
+                              ID: {t.senderDisplayId || t.userId.slice(-6).toUpperCase()}
+                              {t.payerIdInput && t.payerIdInput !== t.senderDisplayId ? (
+                                <span className="ml-1.5 text-amber-300">(typed: {t.payerIdInput})</span>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <div className="uppercase font-semibold text-white">{t.market}</div>
+                            <div className="text-[11px] text-zinc-400">{t.channel || t.provider.toUpperCase()}</div>
+                          </td>
+                          <td className="py-2.5 pr-3 font-black text-white">
+                            {t.amount.toLocaleString()} {t.currency}
+                            {t.amountReceived !== null && t.amountReceived !== t.amount && (
+                              <div className="text-[10px] text-orange-300">Paid: {t.amountReceived.toLocaleString()}</div>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-zinc-300">
+                            {adminOrderSubTab === "recharge" ? (t.tierId || t.reference) : t.reference}
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${statusBadgeClass(t.status)}`}>
+                              {t.status.replace("_", " ")}
+                            </span>
+                            {t.reviewReason && (
+                              <div className="text-[10px] text-orange-300 mt-0.5 max-w-[180px] truncate">{t.reviewReason}</div>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3 text-zinc-400 whitespace-nowrap">{formatDate(t.createdAt)}</td>
+                          <td className="py-2.5 text-right">
+                            {t.provider === "payjn" ? (
+                              <button
+                                type="button"
+                                onClick={() => void handleRefreshPayin(t.reference, true)}
+                                disabled={refreshingRef === t.reference}
+                                className="text-purple-300 hover:text-white font-semibold"
+                              >
+                                {refreshingRef === t.reference ? "Checking..." : "Lookup"}
+                              </button>
+                            ) : (
+                              <span className="text-zinc-600">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    {adminTransactions.filter((t) => t.kind === adminOrderSubTab).length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="py-6 text-center text-zinc-500">
+                          No {adminOrderSubTab === "send_money" ? "Send Money transfers" : "coin recharges"} found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="rounded-3xl bg-zinc-900/70 border border-white/10 p-6">
-            <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-              <Send className="w-4 h-4 text-pink-400" />
-              All Payouts ({adminPayouts.length})
-            </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="text-zinc-500 border-b border-white/10">
-                  <tr>
-                    <th className="py-2 pr-3">Reference</th>
-                    <th className="py-2 pr-3">Target User</th>
-                    <th className="py-2 pr-3">Recipient</th>
-                    <th className="py-2 pr-3">Amount</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-zinc-200">
-                  {adminPayouts.map((p) => (
-                    <tr key={p.reference}>
-                      <td className="py-2.5 pr-3 font-mono">{p.reference}</td>
-                      <td className="py-2.5 pr-3 font-mono text-zinc-400">{p.targetUserId || "—"}</td>
-                      <td className="py-2.5 pr-3">
-                        <div className="flex items-center gap-2">
-                          <WalletLogo channel={p.beneficiaryChannel} size="sm" />
-                          <div>
-                            <div className="font-semibold text-white">{p.beneficiaryName}</div>
-                            <div className="text-[11px] text-zinc-400 uppercase">
-                              {p.beneficiaryChannel} · {p.beneficiaryAccountMasked}
+          {adminOrderSubTab === "payouts" && (
+            <div className="rounded-3xl bg-zinc-900/70 border border-white/10 p-6">
+              <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                <Send className="w-4 h-4 text-pink-400" />
+                Admin Payouts ({adminPayouts.length})
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-zinc-500 border-b border-white/10">
+                    <tr>
+                      <th className="py-2 pr-3">Reference</th>
+                      <th className="py-2 pr-3">Target User</th>
+                      <th className="py-2 pr-3">Recipient</th>
+                      <th className="py-2 pr-3">Amount</th>
+                      <th className="py-2 pr-3">Status</th>
+                      <th className="py-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5 text-zinc-200">
+                    {adminPayouts.map((p) => (
+                      <tr key={p.reference}>
+                        <td className="py-2.5 pr-3 font-mono">{p.reference}</td>
+                        <td className="py-2.5 pr-3 font-mono text-zinc-400">{p.targetUserId || "—"}</td>
+                        <td className="py-2.5 pr-3">
+                          <div className="flex items-center gap-2">
+                            <WalletLogo channel={p.beneficiaryChannel} size="sm" />
+                            <div>
+                              <div className="font-semibold text-white">{p.beneficiaryName}</div>
+                              <div className="text-[11px] text-zinc-400 uppercase">
+                                {p.beneficiaryChannel} · {p.beneficiaryAccountMasked}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-3 font-bold">
-                        {p.amount.toLocaleString()} {p.currency}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${statusBadgeClass(p.status)}`}>
-                          {p.status.replace("_", " ")}
-                        </span>
-                        {p.failureReason && (
-                          <div className="text-[10px] text-red-300 mt-0.5 max-w-[180px] truncate">{p.failureReason}</div>
-                        )}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => void handleRefreshPayout(p.reference)}
-                          disabled={refreshingRef === p.reference}
-                          className="text-purple-300 hover:text-white font-semibold"
-                        >
-                          {refreshingRef === p.reference ? "Checking..." : "Lookup"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {adminPayouts.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-6 text-center text-zinc-500">
-                        No payout orders found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                        </td>
+                        <td className="py-2.5 pr-3 font-bold">
+                          {p.amount.toLocaleString()} {p.currency}
+                        </td>
+                        <td className="py-2.5 pr-3">
+                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${statusBadgeClass(p.status)}`}>
+                            {p.status.replace("_", " ")}
+                          </span>
+                          {p.failureReason && (
+                            <div className="text-[10px] text-red-300 mt-0.5 max-w-[180px] truncate">{p.failureReason}</div>
+                          )}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void handleRefreshPayout(p.reference)}
+                            disabled={refreshingRef === p.reference}
+                            className="text-purple-300 hover:text-white font-semibold"
+                          >
+                            {refreshingRef === p.reference ? "Checking..." : "Lookup"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {adminPayouts.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="py-6 text-center text-zinc-500">
+                          No payout orders found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
