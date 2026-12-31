@@ -1503,60 +1503,49 @@ export default function PartnerPortal() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Wallet / Bank Account Number
+                    {payoutType === "ewallet" ? "Wallet Number *" : "Bank Account Number *"}
                   </label>
                   <input
                     type="text"
                     required
                     value={payoutAccount}
                     onChange={(e) => setPayoutAccount(e.target.value)}
-                    placeholder="e.g. 017xxxxxxxx or 0300xxxxxxx"
+                    placeholder={payoutMarket === "bangladesh" ? "e.g. 017xxxxxxxx" : "e.g. 0300xxxxxxx"}
                     className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Account Holder Name</label>
+                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Account Holder Name *</label>
                   <input
                     type="text"
                     required
                     value={payoutName}
                     onChange={(e) => setPayoutName(e.target.value)}
-                    placeholder="Full name registered on wallet/bank"
+                    placeholder="Full name registered on account"
                     className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
                   />
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className={payoutType === "bank_account" ? "grid sm:grid-cols-2 gap-4" : "grid sm:grid-cols-1 gap-4"}>
+                {payoutType === "bank_account" && (
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      Recipient Mobile *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={payoutPhone}
+                      onChange={(e) => setPayoutPhone(e.target.value)}
+                      placeholder={payoutMarketInfo?.phoneHint || "03XXXXXXXXX"}
+                      className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Recipient Mobile (defaults to wallet no.)
-                  </label>
-                  <input
-                    type="tel"
-                    value={payoutPhone}
-                    onChange={(e) => setPayoutPhone(e.target.value)}
-                    placeholder={payoutMarketInfo?.phoneHint || "Mobile number"}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Recipient Email (uses linked user/admin if blank)
-                  </label>
-                  <input
-                    type="email"
-                    value={payoutEmail}
-                    onChange={(e) => setPayoutEmail(e.target.value)}
-                    placeholder="recipient@example.com"
-                    className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
-                  />
-                </div>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Amount ({payoutMarketInfo?.currency})
+                    Amount ({payoutMarketInfo?.currency}) *
                   </label>
                   <input
                     type="number"
@@ -1568,17 +1557,6 @@ export default function PartnerPortal() {
                     value={payoutAmount}
                     onChange={(e) => setPayoutAmount(e.target.value)}
                     placeholder="e.g. 2000"
-                    className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Description (optional)</label>
-                  <input
-                    type="text"
-                    maxLength={200}
-                    value={payoutDescription}
-                    onChange={(e) => setPayoutDescription(e.target.value)}
-                    placeholder="Settlement note"
                     className="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
                   />
                 </div>

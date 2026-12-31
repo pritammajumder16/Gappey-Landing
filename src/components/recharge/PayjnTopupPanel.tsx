@@ -511,12 +511,12 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
               >
                 {(pack.isPopular || pack.isBestValue || firstTier) && (
                   <span
-                    className={`absolute -top-2.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow ${
+                    className={`absolute -top-2.5 z-10 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-lg ${
                       pack.isPopular
-                        ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+                        ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-pink-500/30"
                         : pack.isBestValue
-                        ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-zinc-950"
-                        : "bg-amber-400/20 border border-amber-400/70 text-amber-200"
+                        ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-zinc-950 shadow-amber-400/30"
+                        : "bg-gradient-to-r from-emerald-400 to-teal-400 text-zinc-950 shadow-emerald-500/30"
                     }`}
                   >
                     {pack.isPopular ? (
