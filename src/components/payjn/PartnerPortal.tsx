@@ -40,12 +40,14 @@ import {
   fetchPayjnAccess,
   fetchPublicPayjnMarkets,
   lookupAdminPayjnRecipient,
+  lookupPublicPayjnPayer,
   refreshAdminPayjnPayout,
   refreshPayjnPayin,
   type PayjnBalance,
   type PayjnDailyReport,
   type PayjnMarket,
   type PayjnMarketInfo,
+  type PayjnPayerPreview,
   type PayjnPayinOrder,
   type PayjnPayoutOrder,
   type PayjnPortalAccess,
@@ -192,10 +194,14 @@ export default function PartnerPortal() {
   const [sendResult, setSendResult] = useState<PayjnSendMoneyResponse | null>(null);
   const [cashfreeReturnMsg, setCashfreeReturnMsg] = useState<string | null>(null);
 
-  // Unauthenticated "Login OR Paste Gappey ID" modal
+  // Unauthenticated merchant-style Gappey ID lookup + confirmation checkbox
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
   const [gappeyIdInput, setGappeyIdInput] = useState("");
   const [identityError, setIdentityError] = useState<string | null>(null);
+  const [verifiedPayer, setVerifiedPayer] = useState<PayjnPayerPreview | null>(null);
+  const [lookingUpPayer, setLookingUpPayer] = useState(false);
+  const [payerLookupError, setPayerLookupError] = useState<string | null>(null);
+  const [payerConfirmed, setPayerConfirmed] = useState(false);
 
   // Logged-in user's own order history
   const [myOrders, setMyOrders] = useState<PayjnPayinOrder[]>([]);
@@ -461,6 +467,26 @@ export default function PartnerPortal() {
     }
   };
 
+  const handleLookupPayer = async () => {
+    const cleaned = gappeyIdInput.trim();
+    if (cleaned.length < 2) {
+      setPayerLookupError("Enter your Gappey ID (at least 2 characters).");
+      return;
+    }
+    setLookingUpPayer(true);
+    setPayerLookupError(null);
+    setVerifiedPayer(null);
+    setPayerConfirmed(false);
+    try {
+      const preview = await lookupPublicPayjnPayer(cleaned);
+      setVerifiedPayer(preview);
+    } catch (err) {
+      setPayerLookupError(err instanceof Error ? err.message : "Could not find an account with that ID.");
+    } finally {
+      setLookingUpPayer(false);
+    }
+  };
+
   const handleSendFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSendError(null);
@@ -483,13 +509,15 @@ export default function PartnerPortal() {
       }
     }
     if (!token) {
-      const cleanedId = gappeyIdInput.trim();
-      if (!cleanedId) {
-        setIdentityError(null);
-        setIdentityModalOpen(true);
+      if (!verifiedPayer) {
+        setPayerLookupError("Please find and confirm your Gappey account first, or log in.");
         return;
       }
-      void executeSendMoney(cleanedId);
+      if (!payerConfirmed) {
+        setSendError("Please tick the checkbox to confirm you are using this Gappey ID.");
+        return;
+      }
+      void executeSendMoney(verifiedPayer.matchedId);
       return;
     }
     void executeSendMoney();
@@ -893,11 +921,11 @@ export default function PartnerPortal() {
                   <span className="text-emerald-300/80 font-semibold">Verified</span>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2.5">
+                <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
                       <UserCheck className="w-4 h-4 text-amber-300" />
-                      Your Gappey ID <span className="text-red-400">*</span> (mandatory)
+                      Your Gappey ID <span className="text-red-400">*</span>
                     </label>
                     <button
                       type="button"
@@ -908,17 +936,103 @@ export default function PartnerPortal() {
                       Log In instead
                     </button>
                   </div>
-                  <input
-                    type="text"
-                    required
-                    value={gappeyIdInput}
-                    onChange={(e) => setGappeyIdInput(e.target.value)}
-                    placeholder="Paste your Gappey ID (e.g. 964051) or username"
-                    className="w-full px-4 py-3 rounded-xl bg-black/50 border border-amber-400/40 text-white text-sm focus:outline-none focus:border-amber-300"
-                  />
-                  <p className="text-[11px] text-amber-200/75">
-                    We verify your Gappey ID before creating the payment so we know exactly who sent it.
-                  </p>
+
+                  {!verifiedPayer ? (
+                    <>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={gappeyIdInput}
+                          onChange={(e) => {
+                            setGappeyIdInput(e.target.value);
+                            setPayerLookupError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void handleLookupPayer();
+                            }
+                          }}
+                          placeholder="Enter your Gappey ID (e.g. 964051)"
+                          className="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-amber-400/40 text-white text-sm focus:outline-none focus:border-amber-300"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleLookupPayer()}
+                          disabled={lookingUpPayer}
+                          className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs sm:text-sm disabled:opacity-50 shrink-0"
+                        >
+                          {lookingUpPayer ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Search className="w-4 h-4" />
+                          )}
+                          Find
+                        </button>
+                      </div>
+                      {payerLookupError && (
+                        <div className="rounded-xl bg-red-500/15 border border-red-500/30 px-3 py-2 text-xs text-red-200">
+                          {payerLookupError}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="rounded-xl bg-black/50 border border-emerald-500/40 p-3 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-11 h-11 rounded-xl overflow-hidden bg-purple-600/30 border border-emerald-400/40 flex items-center justify-center shrink-0 font-black text-white">
+                            {verifiedPayer.avatarUrl ? (
+                              <Image
+                                src={verifiedPayer.avatarUrl}
+                                alt={verifiedPayer.displayName}
+                                width={44}
+                                height={44}
+                                unoptimized
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              verifiedPayer.displayName.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-black text-white truncate">
+                              {verifiedPayer.displayName}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-emerald-300 mt-0.5">
+                              <span>ID: {verifiedPayer.displayId || verifiedPayer.shortId}</span>
+                              {verifiedPayer.customId && (
+                                <span className="px-1.5 py-0.2 rounded bg-purple-500/20 border border-purple-400/30 text-purple-200">
+                                  Custom: {verifiedPayer.customId}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVerifiedPayer(null);
+                            setPayerConfirmed(false);
+                          }}
+                          className="text-xs font-semibold text-zinc-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 shrink-0"
+                        >
+                          Change
+                        </button>
+                      </div>
+
+                      <label className="flex items-start gap-2.5 cursor-pointer select-none rounded-xl bg-black/30 border border-white/10 px-3 py-2.5 hover:border-amber-400/40 transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={payerConfirmed}
+                          onChange={(e) => setPayerConfirmed(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 accent-amber-400 shrink-0"
+                        />
+                        <span className="text-xs text-zinc-200 leading-snug">
+                          Yes, <strong className="text-white">{verifiedPayer.displayName}</strong> is my account and I am using this ID to send money.
+                        </span>
+                      </label>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -980,7 +1094,7 @@ export default function PartnerPortal() {
                 </div>
               )}
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className={sendMarket === "india" ? "grid sm:grid-cols-1 gap-4" : "grid sm:grid-cols-2 gap-4"}>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                     Amount to Send ({sendCurrency}) *
@@ -998,64 +1112,40 @@ export default function PartnerPortal() {
                     className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    {sendMarket === "india" ? "Mobile Number (optional)" : "Wallet Mobile Number *"}
-                  </label>
-                  <input
-                    type="tel"
-                    required={sendMarket !== "india"}
-                    value={customerPhoneInput}
-                    onChange={(e) => setCustomerPhoneInput(e.target.value)}
-                    placeholder={
-                      sendMarket === "india"
-                        ? "10-digit Indian mobile"
-                        : currentPayjnMarketInfo?.phoneHint ?? (sendMarket === "pakistan" ? "03XXXXXXXXX" : "01XXXXXXXXX")
-                    }
-                    className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Your Name {sendMarket === "india" ? "(optional)" : "*"}
-                  </label>
-                  <input
-                    type="text"
-                    required={sendMarket !== "india"}
-                    minLength={2}
-                    maxLength={100}
-                    value={customerNameInput}
-                    onChange={(e) => setCustomerNameInput(e.target.value)}
-                    placeholder={user?.displayName || user?.username || "Full name"}
-                    className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Email (optional if linked to account)
-                  </label>
-                  <input
-                    type="email"
-                    value={customerEmailInput}
-                    onChange={(e) => setCustomerEmailInput(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Note / Purpose (optional)
-                </label>
-                <input
-                  type="text"
-                  maxLength={200}
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder="e.g. Offline recharge or transaction details"
-                  className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
-                />
+                {sendMarket !== "india" && (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                        Wallet Mobile Number *
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={customerPhoneInput}
+                        onChange={(e) => setCustomerPhoneInput(e.target.value)}
+                        placeholder={
+                          currentPayjnMarketInfo?.phoneHint ?? (sendMarket === "pakistan" ? "03XXXXXXXXX" : "01XXXXXXXXX")
+                        }
+                        className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                        Your Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={100}
+                        value={customerNameInput}
+                        onChange={(e) => setCustomerNameInput(e.target.value)}
+                        placeholder={user?.displayName || user?.username || "Full name"}
+                        className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               {sendError && (
@@ -1066,8 +1156,12 @@ export default function PartnerPortal() {
 
               <button
                 type="submit"
-                disabled={sending || (sendMarket !== "india" && !payjnConfigured)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 text-black font-bold text-sm disabled:opacity-40"
+                disabled={
+                  sending ||
+                  (sendMarket !== "india" && !payjnConfigured) ||
+                  (!token && (!verifiedPayer || !payerConfirmed))
+                }
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 text-black font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {sending

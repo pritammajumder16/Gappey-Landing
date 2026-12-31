@@ -610,8 +610,8 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
             </div>
           )}
 
-          {/* Customer fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          {/* Customer fields (required only) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="mb-1 block text-xs font-semibold text-zinc-300">Full Name *</label>
               <input
@@ -633,16 +633,6 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder={catalog?.phoneHint || (market === "pakistan" ? "03XXXXXXXXX" : "01XXXXXXXXX")}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-300">Email (optional)</label>
-              <input
-                type="email"
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="you@example.com"
                 className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
               />
             </div>

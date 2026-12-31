@@ -131,6 +131,19 @@ export function fetchPayjnTopupPacks(market: PayjnMarket) {
   return apiRequest<PayjnTopupPacksResponse>(`/payments/payjn/topup-packs?market=${encodeURIComponent(market)}`);
 }
 
+export interface PayjnPayerPreview {
+  displayName: string;
+  displayId: string | null;
+  customId: string | null;
+  shortId: string;
+  avatarUrl: string | null;
+  matchedId: string;
+}
+
+export function lookupPublicPayjnPayer(id: string) {
+  return apiRequest<PayjnPayerPreview>(`/payments/payjn/lookup?id=${encodeURIComponent(id.trim())}`);
+}
+
 export function createPublicSendMoneyOrder(
   payload: {
     market: "india" | PayjnMarket;
