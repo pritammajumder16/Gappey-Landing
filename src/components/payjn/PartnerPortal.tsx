@@ -483,8 +483,13 @@ export default function PartnerPortal() {
       }
     }
     if (!token) {
-      setIdentityError(null);
-      setIdentityModalOpen(true);
+      const cleanedId = gappeyIdInput.trim();
+      if (!cleanedId) {
+        setIdentityError(null);
+        setIdentityModalOpen(true);
+        return;
+      }
+      void executeSendMoney(cleanedId);
       return;
     }
     void executeSendMoney();
@@ -874,6 +879,49 @@ export default function PartnerPortal() {
             )}
 
             <form onSubmit={handleSendFormSubmit} className="space-y-4">
+              {/* Sender Identity — mandatory: either logged in OR Gappey ID */}
+              {session && user ? (
+                <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-emerald-200">
+                    <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Sending as</span>
+                    <strong className="text-white">{user.displayName || user.username}</strong>
+                    <span className="font-mono px-2 py-0.5 rounded-full bg-black/30 border border-emerald-400/30 text-emerald-300">
+                      ID: {user.displayId || user.userId.slice(-6).toUpperCase()}
+                    </span>
+                  </div>
+                  <span className="text-emerald-300/80 font-semibold">Verified</span>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                      <UserCheck className="w-4 h-4 text-amber-300" />
+                      Your Gappey ID <span className="text-red-400">*</span> (mandatory)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal("login")}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-300 hover:text-white transition-colors"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      Log In instead
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={gappeyIdInput}
+                    onChange={(e) => setGappeyIdInput(e.target.value)}
+                    placeholder="Paste your Gappey ID (e.g. 964051) or username"
+                    className="w-full px-4 py-3 rounded-xl bg-black/50 border border-amber-400/40 text-white text-sm focus:outline-none focus:border-amber-300"
+                  />
+                  <p className="text-[11px] text-amber-200/75">
+                    We verify your Gappey ID before creating the payment so we know exactly who sent it.
+                  </p>
+                </div>
+              )}
+
               {sendMarket === "india" ? (
                 <div className="rounded-2xl bg-black/40 border border-white/10 p-4 flex flex-wrap items-center gap-3 text-xs text-zinc-300">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/5">
@@ -893,7 +941,7 @@ export default function PartnerPortal() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {(currentPayjnMarketInfo?.payinChannels ?? []).map((c) => {
+                      {(currentPayjnMarketInfo?.payinChannels ?? []).filter((c) => c.available).map((c) => {
                         const selected = selectedChannel === c.channel;
                         const accent = getWalletMeta(c.channel)?.accent ?? "border-amber-400 bg-amber-400/15";
                         return (
