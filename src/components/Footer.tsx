@@ -123,6 +123,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/partner-portal" className="text-emerald-300 hover:text-emerald-200 font-semibold transition-colors">
+                  Send Money
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="hover:text-purple-300 transition-colors">
                   Contact Us
                 </Link>

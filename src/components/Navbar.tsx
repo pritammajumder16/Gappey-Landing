@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X, Flame, Coins, LogIn } from "lucide-react";
+import { Menu, X, Flame, Coins, LogIn, Send } from "lucide-react";
 import { PLAY_STORE_URL } from "@/constants/links";
 import { useAuth } from "@/context/AuthContext";
 
@@ -28,6 +28,7 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
     { name: "Overview", href: "/#overview" },
     { name: "Features", href: "/#features" },
     { name: "Download", href: "/#download" },
+    { name: "Send Money", href: "/partner-portal", icon: "send" as const },
     { name: "Top-Up Coins", href: "/recharge", highlight: true },
   ];
 
@@ -84,6 +85,7 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
                 }`}
               >
                 {link.highlight && <Coins className="w-3.5 h-3.5 text-amber-400" />}
+                {link.icon === "send" && <Send className="w-3.5 h-3.5 text-emerald-400" />}
                 <span>{link.name}</span>
               </Link>
             ))}
@@ -189,6 +191,7 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
               >
                 <span>{link.name}</span>
                 {link.highlight && <Coins className="w-4 h-4 text-amber-400" />}
+                {link.icon === "send" && <Send className="w-4 h-4 text-emerald-400" />}
               </Link>
             ))}
           </div>
