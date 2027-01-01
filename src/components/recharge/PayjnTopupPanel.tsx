@@ -93,7 +93,7 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
   const [catalog, setCatalog] = useState<PayjnTopupPacksResponse | null>(null);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [packVersionFilter, setPackVersionFilter] = useState<"target" | "fun">("target");
+  const [packVersionFilter, setPackVersionFilter] = useState<"fun" | "target">("fun");
   const [selectedPackId, setSelectedPackId] = useState<string>("");
   const [selectedChannel, setSelectedChannel] = useState<string>("");
 
@@ -130,13 +130,13 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
       .then((data) => {
         if (!alive) return;
         setCatalog(data);
-        const availTarget = data.packs.filter(
-          (p) => p.available && (p.version ?? (p.id.endsWith("_fun") ? "fun" : "target")) === "target"
+        const availFun = data.packs.filter(
+          (p) => p.available && (p.version ?? (p.id.endsWith("_fun") ? "fun" : "target")) === "fun"
         );
         const preferred =
-          availTarget.find((p) => p.id === "topup_579") ??
-          availTarget.find((p) => p.id === "topup_119") ??
-          availTarget[0] ??
+          availFun.find((p) => p.id === "topup_579_fun") ??
+          availFun.find((p) => p.id === "topup_119_fun") ??
+          availFun[0] ??
           data.packs.find((p) => p.available);
         if (preferred) {
           setPackVersionFilter(preferred.version ?? (preferred.id.endsWith("_fun") ? "fun" : "target"));
@@ -397,24 +397,6 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
             <button
               type="button"
               onClick={() => {
-                setPackVersionFilter("target");
-                const first = availablePacks.find(
-                  (p) => (p.version ?? (p.id.endsWith("_fun") ? "fun" : "target")) === "target"
-                );
-                if (first) setSelectedPackId(first.id);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all ${
-                packVersionFilter === "target"
-                  ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-md"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Target (Gold + SC)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 setPackVersionFilter("fun");
                 const first = availablePacks.find(
                   (p) => (p.version ?? (p.id.endsWith("_fun") ? "fun" : "target")) === "fun"
@@ -429,6 +411,24 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
             >
               <Coins className="h-3.5 w-3.5" />
               Fun (4× Gold)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPackVersionFilter("target");
+                const first = availablePacks.find(
+                  (p) => (p.version ?? (p.id.endsWith("_fun") ? "fun" : "target")) === "target"
+                );
+                if (first) setSelectedPackId(first.id);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all ${
+                packVersionFilter === "target"
+                  ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-md"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Target (Gold + SC)
             </button>
           </div>
         )}
@@ -545,6 +545,9 @@ export default function PayjnTopupPanel({ market }: { market: PayjnMarket }) {
                 </div>
                 <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-amber-300/80">
                   Gold Coins
+                </div>
+                <div className="mt-1.5 inline-flex items-center rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black tracking-wide text-amber-300">
+                  +20% Extra Gold
                 </div>
 
                 {firstBonusGold > 0 && (

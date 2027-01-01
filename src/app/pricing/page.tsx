@@ -36,8 +36,11 @@ export default function PricingPage() {
 
       {/* Pricing Table */}
       <section className="space-y-4">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+        <h2 className="text-xl font-bold text-white flex items-center gap-2 flex-wrap">
           <Coins className="w-5 h-5 text-amber-400" /> Official Pack Chart
+          <span className="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-300">
+            +20% Extra Gold on Web
+          </span>
         </h2>
         <div className="overflow-x-auto rounded-xl border border-white/10 bg-white/[0.02]">
           <table className="w-full text-left text-sm">
@@ -52,7 +55,12 @@ export default function PricingPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
-              {PACKS.map((p) => (
+              {PACKS.map((p) => {
+                // Website recharge matches Merchant Dashboard packs (+20% extra Gold over Play Store base; same Super Coins).
+                const webTotalGold = Math.round(p.totalGoldRaw * 1.2);
+                const webBaseGold = Math.round(Number(p.baseGold.replace(/,/g, "")) * 1.2);
+                const webBonusGold = webTotalGold - webBaseGold;
+                return (
                 <tr
                   key={p.id}
                   className={`hover:bg-white/[0.03] transition ${p.highlight ? "bg-amber-400/[0.04]" : ""}`}
@@ -64,12 +72,10 @@ export default function PricingPage() {
                     {p.version === "fun" ? "Fun (Gold only)" : "Target (Gold + Super Coins)"}
                   </td>
                   <td className="py-3 px-4 font-semibold text-white">
-                    {p.gold}
-                    {p.bonus && (
-                      <span className="block text-[10px] text-amber-400 font-normal">
-                        incl. {p.bonus}
-                      </span>
-                    )}
+                    {webTotalGold.toLocaleString("en-US")}
+                    <span className="block text-[10px] text-amber-400 font-normal">
+                      incl. +20% web bonus{webBonusGold > 0 ? ` (+${webBonusGold.toLocaleString("en-US")} tier bonus)` : ""}
+                    </span>
                   </td>
                   <td className="py-3 px-4 text-purple-300 font-mono">
                     {p.superCoinsRaw > 0 ? `${p.superCoins} SC` : "—"}
@@ -91,7 +97,8 @@ export default function PricingPage() {
                     </span>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

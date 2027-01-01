@@ -70,8 +70,8 @@ export default function RechargeStore() {
 
   const [tiers, setTiers] = useState<CashfreeTier[]>([]);
   const [tiersLoading, setTiersLoading] = useState(true);
-  const [packVersion, setPackVersion] = useState<"target" | "fun">("target");
-  const [selectedTierId, setSelectedTierId] = useState<string>("topup_119");
+  const [packVersion, setPackVersion] = useState<"fun" | "target">("fun");
+  const [selectedTierId, setSelectedTierId] = useState<string>("topup_119_fun");
   const [loading, setLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
@@ -462,18 +462,6 @@ export default function RechargeStore() {
               <div className="inline-flex rounded-xl border border-white/10 bg-[#0d0919] p-1">
                 <button
                   type="button"
-                  onClick={() => handleSwitchVersion("target")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all ${
-                    packVersion === "target"
-                      ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-md"
-                      : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Target (Gold + SC)
-                </button>
-                <button
-                  type="button"
                   onClick={() => handleSwitchVersion("fun")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all ${
                     packVersion === "fun"
@@ -483,6 +471,18 @@ export default function RechargeStore() {
                 >
                   <Coins className="h-3.5 w-3.5" />
                   Fun (4× Gold)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchVersion("target")}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all ${
+                    packVersion === "target"
+                      ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-md"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Target (Gold + SC)
                 </button>
               </div>
             )}
@@ -593,6 +593,9 @@ export default function RechargeStore() {
                     </div>
                     <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-amber-300/80">
                       Gold Coins
+                    </div>
+                    <div className="mt-1.5 inline-flex items-center rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black tracking-wide text-amber-300">
+                      +20% Extra Gold
                     </div>
 
                     {firstBonusGold > 0 && (
