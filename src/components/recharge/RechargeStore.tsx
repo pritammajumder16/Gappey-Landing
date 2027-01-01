@@ -449,9 +449,12 @@ export default function RechargeStore() {
           {/* Header + Target / Fun Tab Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 text-lg font-black text-white">
-                <Coins className="h-5 w-5 text-amber-400" />
+              <h3 className="flex flex-wrap items-center gap-2 text-lg font-black text-white">
+                <img src="/currency/gold_coin_1.webp" alt="" className="h-5 w-5 object-contain" />
                 <span>Choose a Pack</span>
+                <span className="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  +20% Extra Gold
+                </span>
               </h3>
               <p className="text-xs text-zinc-400">
                 Direct net INR pricing with instant delivery via Cashfree.
@@ -545,21 +548,22 @@ export default function RechargeStore() {
                     : FIRST_RECHARGE_BONUS_INFO[firstTierKey].targetBonus
                   : 0;
 
+                const coinTier = totalGold >= 50_000_000 ? 4 : totalGold >= 10_000_000 ? 3 : totalGold >= 1_000_000 ? 2 : 1;
                 return (
                   <button
                     type="button"
                     key={tier.id}
                     onClick={() => setSelectedTierId(tier.id)}
                     aria-pressed={isSelected}
-                    className={`group relative flex flex-col items-center rounded-2xl px-3 pt-5 pb-3.5 text-center transition-all duration-200 ${
+                    className={`group relative flex flex-col items-center rounded-2xl px-2.5 pt-3.5 pb-2.5 text-center transition-all duration-200 ${
                       isSelected
-                        ? "bg-gradient-to-b from-[#302060] via-[#1c133a] to-[#120c26] border-2 border-amber-400 shadow-[0_10px_35px_rgba(251,191,36,0.28)] -translate-y-0.5"
+                        ? "bg-gradient-to-b from-[#302060] via-[#1c133a] to-[#120c26] border-2 border-amber-400 shadow-[0_8px_24px_rgba(251,191,36,0.25)] -translate-y-0.5"
                         : "bg-gradient-to-b from-[#17112c] to-[#0d091c] border border-white/10 hover:border-amber-400/40 hover:-translate-y-0.5"
                     }`}
                   >
                     {(tier.isPopular || tier.isBestValue || firstTierKey) && (
                       <span
-                        className={`absolute -top-2.5 z-10 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-lg ${
+                        className={`absolute -top-2 z-10 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider shadow-lg ${
                           tier.isPopular
                             ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-pink-500/30"
                             : tier.isBestValue
@@ -568,44 +572,37 @@ export default function RechargeStore() {
                         }`}
                       >
                         {tier.isPopular ? (
-                          <Flame className="h-3 w-3" />
+                          <Flame className="h-2.5 w-2.5" />
                         ) : tier.isBestValue ? (
-                          <Star className="h-3 w-3" />
+                          <Star className="h-2.5 w-2.5" />
                         ) : (
-                          <Gift className="h-3 w-3" />
+                          <Gift className="h-2.5 w-2.5" />
                         )}
                         {tier.isPopular ? "Popular" : tier.isBestValue ? "Best Value" : "First Gift"}
                       </span>
                     )}
 
-                    <div
-                      className={`mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl border transition-transform duration-200 group-hover:scale-105 ${
-                        isSelected
-                          ? "bg-gradient-to-br from-amber-300/35 to-amber-500/15 border-amber-300/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]"
-                          : "bg-gradient-to-br from-amber-300/20 to-amber-600/5 border-amber-400/25"
-                      }`}
-                    >
-                      <Coins className="h-6 w-6 text-amber-300" />
-                    </div>
+                    <img
+                      src={`/currency/gold_coin_${coinTier}.webp`}
+                      alt="Gappey Gold Coins"
+                      className="mb-1.5 h-10 w-10 object-contain drop-shadow-[0_4px_10px_rgba(251,191,36,0.3)] transition-transform duration-200 group-hover:scale-105"
+                    />
 
-                    <div className="text-base sm:text-lg font-black leading-none tracking-tight text-white">
+                    <div className="text-[15px] sm:text-base font-black leading-none tracking-tight text-white">
                       {totalGold.toLocaleString("en-IN")}
                     </div>
-                    <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-amber-300/80">
+                    <div className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-amber-300/80">
                       Gold Coins
-                    </div>
-                    <div className="mt-1.5 inline-flex items-center rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-black tracking-wide text-amber-300">
-                      +20% Extra Gold
                     </div>
 
                     {firstBonusGold > 0 && (
-                      <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                        <Gift className="h-2.5 w-2.5" />+{firstBonusGold.toLocaleString("en-IN")} 1st time
+                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                        <Gift className="h-2.5 w-2.5" />+{firstBonusGold.toLocaleString("en-IN")} 1st
                       </div>
                     )}
 
                     <div
-                      className={`mt-3.5 w-full rounded-xl py-2 text-center text-sm sm:text-[15px] font-black tracking-tight transition-colors ${
+                      className={`mt-2.5 w-full rounded-lg py-1.5 text-center text-sm font-black tracking-tight transition-colors ${
                         isSelected
                           ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-md"
                           : "bg-white/[0.07] text-white group-hover:bg-white/[0.13]"
