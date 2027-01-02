@@ -230,3 +230,22 @@ export async function verifyCashfreePayment(
     body: { orderId },
   });
 }
+
+/* Official Sellers Directory (Public) */
+export interface PublicSeller {
+  id: string;
+  name: string;
+  role: "merchant" | "coin_seller";
+  country: string;
+  gappeyId: string | null;
+  whatsapp: string | null;
+  telegram: string | null;
+  wallets: string[];
+  note: string | null;
+}
+
+export async function fetchPublicSellers(country?: string): Promise<PublicSeller[]> {
+  const qs = country && country !== "ALL" ? `?country=${encodeURIComponent(country)}` : "";
+  const res = await apiRequest<{ sellers: PublicSeller[] }>(`/public/sellers${qs}`, { method: "GET" });
+  return Array.isArray(res?.sellers) ? res.sellers : [];
+}

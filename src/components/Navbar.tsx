@@ -27,6 +27,7 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
   const navLinks = [
     { name: "Overview", href: "/#overview" },
     { name: "Features", href: "/#features" },
+    { name: "Official Sellers", href: "/sellers" },
     { name: "Download", href: "/#download" },
     { name: "Top-Up Coins", href: "/recharge", highlight: true },
   ];
