@@ -38,6 +38,7 @@ const COUNTRY_META: Record<string, { label: string; flag: string }> = {
   BR: { label: "Brazil", flag: "🇧🇷" },
   US: { label: "USA", flag: "🇺🇸" },
   GB: { label: "UK", flag: "🇬🇧" },
+  AU: { label: "Australia", flag: "🇦🇺" },
 };
 
 const CORE_ORDER = ["IN", "PK", "BD", "PH", "ID"];
