@@ -9,7 +9,7 @@ export const FAQS: FAQItem[] = [
     category: "general",
     question: "What is Gappey and what makes it unique?",
     answer:
-      "Gappey is India's premier social audio and live voice party app. It allows users to create interactive voice rooms with 1, 2, 4, 8, or 16 dynamic seats. Whether you want to sing, chat, discuss trending topics, meet new friends, or play casual games with friends, Gappey offers crystal-clear, ultra-low latency audio with luxury broadcast gifts and community bonding features.",
+      "Gappey is a global social audio and live voice party app. It allows users to create interactive voice rooms with 1, 2, 4, 8, or 16 dynamic seats. Whether you want to sing, chat, discuss trending topics, meet new friends, or play casual games with friends, Gappey offers crystal-clear, ultra-low latency audio with luxury broadcast gifts and community bonding features.",
   },
   {
     category: "social",

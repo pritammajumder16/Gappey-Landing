@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X, Flame, Coins, LogIn, Send } from "lucide-react";
+import { Menu, X, Flame, Coins, LogIn } from "lucide-react";
 import { PLAY_STORE_URL } from "@/constants/links";
 import { useAuth } from "@/context/AuthContext";
 
@@ -28,7 +28,6 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
     { name: "Overview", href: "/#overview" },
     { name: "Features", href: "/#features" },
     { name: "Download", href: "/#download" },
-    { name: "Send Money", href: "/partner-portal", icon: "send" as const },
     { name: "Top-Up Coins", href: "/recharge", highlight: true },
   ];
 
@@ -85,7 +84,6 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
                 }`}
               >
                 {link.highlight && <Coins className="w-3.5 h-3.5 text-amber-400" />}
-                {link.icon === "send" && <Send className="w-3.5 h-3.5 text-emerald-400" />}
                 <span>{link.name}</span>
               </Link>
             ))}
@@ -93,10 +91,10 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
 
           {/* Right Action: Auth / Top-Up & Download */}
           <div className="hidden sm:flex items-center gap-2.5">
-            {/* Top Up CTA */}
+            {/* Top Up CTA (tablet only; md+ already shows Top-Up Coins in the center nav) */}
             <Link
               href="/recharge"
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 transition-colors"
+              className="md:hidden inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 transition-colors"
             >
               <Coins className="w-3.5 h-3.5 text-amber-400" />
               <span>Top-Up</span>
@@ -191,7 +189,6 @@ export default function Navbar({ onScrollToDownload: _onScrollToDownload }: Navb
               >
                 <span>{link.name}</span>
                 {link.highlight && <Coins className="w-4 h-4 text-amber-400" />}
-                {link.icon === "send" && <Send className="w-4 h-4 text-emerald-400" />}
               </Link>
             ))}
           </div>

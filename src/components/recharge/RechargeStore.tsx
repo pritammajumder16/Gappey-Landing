@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Coins,
@@ -22,8 +21,6 @@ import {
   Star,
   Clock,
   RefreshCw,
-  ArrowUpRight,
-  Send,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -35,7 +32,6 @@ import {
 } from "@/lib/api";
 import { initiateCashfreeCheckout } from "@/lib/cashfree";
 import PaymentCelebrationModal from "./PaymentCelebrationModal";
-import PayjnTopupPanel from "./PayjnTopupPanel";
 
 const FIRST_RECHARGE_BONUS_INFO: Record<
   "A" | "B" | "C",
@@ -78,17 +74,6 @@ export default function RechargeStore() {
   const [isPollingPending, setIsPollingPending] = useState(false);
   const [celebrationReceipt, setCelebrationReceipt] = useState<CashfreeVerifyResponse | null>(null);
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(null);
-  const [regionTab, setRegionTab] = useState<"india" | "pakistan" | "bangladesh">(() => {
-    const m = searchParams.get("market");
-    return m === "pakistan" || m === "bangladesh" ? m : "india";
-  });
-
-  useEffect(() => {
-    const m = searchParams.get("market");
-    if (m === "pakistan" || m === "bangladesh") {
-      setRegionTab(m);
-    }
-  }, [searchParams]);
 
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -375,77 +360,7 @@ export default function RechargeStore() {
         )}
       </div>
 
-      {/* PUBLIC SEND MONEY LINK BAR */}
-      <Link
-        href="/partner-portal"
-        className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3 text-xs text-emerald-100 hover:bg-emerald-500/15 transition-colors"
-      >
-        <div className="flex items-center gap-2.5">
-          <Send className="h-4 w-4 shrink-0 text-emerald-400" />
-          <span>
-            <strong className="text-white">Offline transfer or custom amount?</strong> Send Money directly from India, Bangladesh, or Pakistan — no login required.
-          </span>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 font-bold text-emerald-300">
-          Send Money <ArrowUpRight className="h-3.5 w-3.5" />
-        </span>
-      </Link>
-
-      {/* REGION TABS: INDIA / PAKISTAN / BANGLADESH (no fee text) */}
-      <div className="mb-7 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-[#0d0919] p-1.5">
-        <button
-          type="button"
-          onClick={() => setRegionTab("india")}
-          aria-pressed={regionTab === "india"}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-3 text-center transition-all ${
-            regionTab === "india"
-              ? "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-lg shadow-amber-500/20"
-              : "text-zinc-300 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span className="text-xs sm:text-sm font-black">India</span>
-          <span className={`text-[10px] sm:text-[11px] font-semibold ${regionTab === "india" ? "text-zinc-900/80" : "text-zinc-400"}`}>
-            INR · UPI / Cards
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setRegionTab("pakistan")}
-          aria-pressed={regionTab === "pakistan"}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-3 text-center transition-all ${
-            regionTab === "pakistan"
-              ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 shadow-lg shadow-emerald-500/20"
-              : "text-zinc-300 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span className="text-xs sm:text-sm font-black">Pakistan</span>
-          <span className={`text-[10px] sm:text-[11px] font-semibold ${regionTab === "pakistan" ? "text-zinc-900/80" : "text-zinc-400"}`}>
-            PKR · JazzCash / Easypaisa
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setRegionTab("bangladesh")}
-          aria-pressed={regionTab === "bangladesh"}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-3 text-center transition-all ${
-            regionTab === "bangladesh"
-              ? "bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white shadow-lg shadow-pink-500/20"
-              : "text-zinc-300 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span className="text-xs sm:text-sm font-black">Bangladesh</span>
-          <span className={`text-[10px] sm:text-[11px] font-semibold ${regionTab === "bangladesh" ? "text-pink-50/90" : "text-zinc-400"}`}>
-            BDT · bKash / Nagad
-          </span>
-        </button>
-      </div>
-
-      {regionTab !== "india" ? (
-        <div className="mb-12">
-          <PayjnTopupPanel market={regionTab} />
-        </div>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-6">
           {/* Header + Target / Fun Tab Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -754,8 +669,7 @@ export default function RechargeStore() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+      </div>
 
       {/* RECHARGE FAQS ACCORDION */}
       <div className="mt-10">
@@ -777,10 +691,6 @@ export default function RechargeStore() {
             {
               q: "How do First Recharge Bonuses work?",
               a: "First-recharge tiers (₹50, ₹500, and ₹5,000 net equivalents) unlock bonus Gold Coins plus exclusive frames, rides, bubbles, and trials once per account.",
-            },
-            {
-              q: "Where can I send an offline / custom payment?",
-              a: "Use the Send Money page (/partner-portal) to send any custom amount from India, Bangladesh, or Pakistan without logging in (just paste your Gappey ID).",
             },
             {
               q: "What if money was deducted but coins haven't arrived?",

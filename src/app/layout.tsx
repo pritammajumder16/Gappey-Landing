@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://gappey.in"),
   title: "Gappey — Live Voice Party Rooms, Audio Chat & Friends",
   description:
-    "Join Gappey: India's real-time live voice rooms and audio party app. Connect with friends in 1–16 seat audio rooms, chat, send expressive virtual gifts, and play social mini-games.",
+    "Join Gappey: global real-time live voice rooms and audio party app. Connect with friends in 1–16 seat audio rooms, chat, send expressive virtual gifts, and play social mini-games.",
   keywords: [
     "Gappey",
     "Gappey App",
-    "Gappey India",
+    "Gappey global",
     "voice chat rooms",
     "voice party app",
     "live audio party",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     "Families",
     "community clans",
     "play ludo in voice room",
-    "Indian voice party app",
+    "voice party app",
     "make friends online voice chat",
     "social audio India",
   ],

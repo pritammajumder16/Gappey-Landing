@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "Gappey coins UPI",
     "Gappey coins Google Pay",
     "Gappey PhonePe recharge",
-    "Indian voice party coin top up",
+    "voice party coin top up",
   ],
   alternates: {
     canonical: "https://gappey.in/recharge",

@@ -7,7 +7,7 @@ import { BUSINESS_IDENTITY } from "@/constants/compliance";
 export const metadata: Metadata = {
   title: "About Us | Gappey Live Voice Party",
   description:
-    "Learn about Gappey, India's real-time social audio and live voice party platform developed by PRITAMI (Unit: Gappey) in Kolkata, West Bengal.",
+    "Learn about Gappey, a real-time social audio and live voice party platform developed by PRITAMI (Unit: Gappey) in Kolkata, West Bengal.",
 };
 
 export default function AboutUsPage() {
